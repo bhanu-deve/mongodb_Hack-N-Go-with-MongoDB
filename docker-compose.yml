@@ -1,0 +1,40 @@
+version: '3.8'
+services:
+  mongo:
+    image: mongo:6.0
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongodata:/data/db
+
+  backend:
+    image: node:18
+    working_dir: /app
+    volumes:
+      - ./backend:/app
+    command: sh -c "npm install --no-audit --no-fund || true && node src/server.js"
+    ports:
+      - '4000:4000'
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/migrationdb
+
+  frontend:
+    image: node:18
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+    command: sh -c "npm install --no-audit --no-fund || true && npm start"
+    ports:
+      - '3000:3000'
+
+  ai-service:
+    image: python:3.11-slim
+    working_dir: /app
+    volumes:
+      - ./ai-service:/app
+    command: sh -c "pip install -r requirements.txt || true && python app.py"
+    ports:
+      - '5000:5000'
+
+volumes:
+  mongodata:
